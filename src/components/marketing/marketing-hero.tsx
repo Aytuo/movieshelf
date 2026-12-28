@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CinematicCountdown } from './cinematic-countdown';
 import { useMarketingAuth } from './marketing-auth-provider';
 import MarketingBackground from './marketing-background';
@@ -155,31 +155,23 @@ const MarketingHero = () => {
   const authenticated = useMarketingAuth();
   const container = useRef<HTMLDivElement>(null);
 
+  const introTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const [isIntroPlaying, setIsIntroPlaying] = useState(false);
+
   const introScrollLock = useRef<{
     htmlOverflow: string;
     bodyOverflow: string;
   } | null>(null);
 
   useEffect(() => {
-    const html = document.documentElement;
-    const body = document.body;
-
-    const previousHtmlOverflowX = html.style.overflowX;
-    const previousBodyOverflowX = body.style.overflowX;
-
-    html.style.overflowX = 'clip';
-    body.style.overflowX = 'clip';
-
     return () => {
-      html.style.overflowX = previousHtmlOverflowX;
-      body.style.overflowX = previousBodyOverflowX;
-
       const previous = introScrollLock.current;
 
       if (!previous) return;
 
-      html.style.overflow = previous.htmlOverflow;
-      body.style.overflow = previous.bodyOverflow;
+      document.documentElement.style.overflow = previous.htmlOverflow;
+
+      document.body.style.overflow = previous.bodyOverflow;
 
       introScrollLock.current = null;
     };
@@ -187,6 +179,10 @@ const MarketingHero = () => {
 
   useGSAP(
     (_, contextSafe) => {
+      const root = container.current;
+
+      if (!root) return;
+
       const html = document.documentElement;
       const body = document.body;
 
@@ -209,29 +205,47 @@ const MarketingHero = () => {
         introScrollLock.current = null;
       };
 
-      const posters = gsap.utils.toArray<HTMLElement>('.marketing-poster');
-      const title = gsap.utils.toArray<HTMLElement>('.marketing-title-line');
-      const eyebrow = document.querySelector('.marketing-eyebrow');
-      const description = document.querySelector('.marketing-description');
-      const actions = document.querySelector('.marketing-actions');
-      const countdown = document.querySelector('.cinematic-countdown');
-      const countdownDial = document.querySelector('.cinematic-countdown-dial');
-      const countdownRing = document.querySelector('.cinematic-countdown-ring');
-      const countdownFlash = document.querySelector(
-        '.cinematic-countdown-flash'
-      );
-      const countdownSeam = document.querySelector('.cinematic-countdown-seam');
-      const curtainTop = document.querySelector('.cinematic-curtain-top');
-      const curtainBottom = document.querySelector('.cinematic-curtain-bottom');
+      // All selectors are scoped to this Hero instance.
+      const select = (selector: string) =>
+        root.querySelector<HTMLElement>(selector);
 
+      const posters = gsap.utils.toArray<HTMLElement>(
+        '.marketing-poster',
+        root
+      );
+
+      const title = gsap.utils.toArray<HTMLElement>(
+        '.marketing-title-line',
+        root
+      );
+
+      const eyebrow = select('.marketing-eyebrow');
+      const description = select('.marketing-description');
+      const actions = select('.marketing-actions');
+      const wall = select('.poster-wall');
+      const copy = select('.marketing-copy');
+
+      const countdown = select('.cinematic-countdown');
+      const countdownDial = select('.cinematic-countdown-dial');
+      const countdownRing = select('.cinematic-countdown-ring');
+      const countdownFlash = select('.cinematic-countdown-flash');
+      const countdownSeam = select('.cinematic-countdown-seam');
+      const curtainTop = select('.cinematic-curtain-top');
+      const curtainBottom = select('.cinematic-curtain-bottom');
+
+      // Respect reduced motion.
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         if (countdown) {
           gsap.set(countdown, { autoAlpha: 0 });
         }
 
         unlockIntroScroll();
+        setIsIntroPlaying(false);
+
         return;
       }
+
+      setIsIntroPlaying(true);
 
       const countdownNumbers =
         countdown?.querySelectorAll<HTMLElement>(
@@ -244,24 +258,28 @@ const MarketingHero = () => {
         },
       });
 
-      intro.to({}, { duration: 0.35 });
+      introTimelineRef.current = intro;
 
+      // 1. Short cinematic pause.
+      intro.to({}, { duration: 0.15 });
+
+      // 2. Countdown: 3, 2, 1.
       countdownNumbers.forEach((number, index) => {
-        const position = 0.35 + index * 0.9;
+        const position = 0.15 + index * 0.6;
 
         intro
           .fromTo(
             number,
             {
               autoAlpha: 0,
-              scale: 0.78,
-              filter: 'blur(10px)',
+              scale: 0.82,
+              filter: 'blur(8px)',
             },
             {
               autoAlpha: 1,
               scale: 1,
               filter: 'blur(0px)',
-              duration: 0.22,
+              duration: 0.18,
               ease: 'power3.out',
             },
             position
@@ -270,20 +288,21 @@ const MarketingHero = () => {
             number,
             {
               autoAlpha: 0,
-              scale: 1.12,
-              filter: 'blur(5px)',
-              duration: 0.18,
+              scale: 1.1,
+              filter: 'blur(4px)',
+              duration: 0.14,
               ease: 'power2.in',
             },
-            position + 0.62
+            position + 0.42
           );
 
+        // Subtle projector flash.
         intro
           .to(
             countdownFlash,
             {
-              opacity: 0.08,
-              duration: 0.035,
+              opacity: 0.07,
+              duration: 0.04,
               ease: 'none',
             },
             position
@@ -292,39 +311,40 @@ const MarketingHero = () => {
             countdownFlash,
             {
               opacity: 0,
-              duration: 0.12,
+              duration: 0.08,
               ease: 'none',
             },
-            position + 0.035
+            position + 0.04
           );
       });
 
+      // 3. Rotating film leader.
       intro
         .to(
           countdownRing,
           {
             rotation: 360,
-            duration: 2.85,
+            duration: 1.95,
             ease: 'none',
             transformOrigin: '50% 50%',
           },
-          0.35
+          0.15
         )
         .to(
           countdownDial,
           {
             autoAlpha: 0,
             scale: 1.08,
-            duration: 0.25,
+            duration: 0.2,
             ease: 'power2.in',
           },
-          '+=0.05'
+          '+=0.04'
         )
         .to(
           countdownSeam,
           {
             autoAlpha: 0,
-            duration: 0.35,
+            duration: 0.25,
             ease: 'power1.out',
           },
           'curtainOpen'
@@ -333,7 +353,7 @@ const MarketingHero = () => {
           curtainTop,
           {
             yPercent: -105,
-            duration: 1.35,
+            duration: 0.95,
             ease: 'power4.inOut',
           },
           'curtainOpen'
@@ -342,7 +362,7 @@ const MarketingHero = () => {
           curtainBottom,
           {
             yPercent: 105,
-            duration: 1.35,
+            duration: 0.95,
             ease: 'power4.inOut',
           },
           '<'
@@ -351,84 +371,90 @@ const MarketingHero = () => {
           countdown,
           {
             autoAlpha: 0,
-            duration: 0.25,
+            duration: 0.2,
             ease: 'power1.out',
           },
-          'curtainOpen+=1.05'
+          'curtainOpen+=0.7'
         )
+
+        // 4. Hero content reveal.
         .from(eyebrow, {
           opacity: 0,
-          y: 20,
-          duration: 0.7,
+          y: 16,
+          duration: 0.5,
         })
         .from(
           title,
           {
             opacity: 0,
-            y: 42,
-            rotateX: -10,
+            y: 36,
+            rotateX: -8,
             transformPerspective: 900,
-            stagger: 0.1,
-            duration: 0.82,
+            stagger: 0.09,
+            duration: 0.68,
           },
-          '-=0.4'
+          '-=0.25'
         )
         .from(
           description,
           {
             opacity: 0,
-            y: 25,
-            duration: 0.7,
+            y: 20,
+            duration: 0.55,
           },
-          '-=0.5'
+          '-=0.28'
         )
         .from(
           actions,
           {
             opacity: 0,
-            y: 20,
-            duration: 0.6,
+            y: 16,
+            duration: 0.48,
           },
-          '-=0.4'
+          '-=0.3'
         )
         .from(
           posters,
           {
             opacity: 0,
-            y: 70,
-            scale: 0.9,
+            y: 58,
+            scale: 0.92,
             rotation: (index) =>
-              Number(posters[index]?.dataset.initialRotation ?? 0) * 1.45,
-            stagger: 0.1,
-            duration: 0.95,
+              Number(posters[index]?.dataset.initialRotation ?? 0) * 1.35,
+            stagger: 0.09,
+            duration: 0.75,
           },
-          '-=0.3'
+          '-=0.25'
         );
 
-      const wall = container.current?.querySelector('.poster-wall');
       const scrollMedia = gsap.matchMedia();
 
+      // 5. Create the desktop scroll scene after the intro.
       intro.eventCallback(
         'onComplete',
         contextSafe!(() => {
+          setIsIntroPlaying(false);
+          introTimelineRef.current = null;
+
           unlockIntroScroll();
 
-          if (!wall) return;
+          if (!wall || !copy) return;
 
           scrollMedia.add('(min-width: 1024px)', () => {
             const scrollTimeline = gsap.timeline({
               scrollTrigger: {
-                trigger: container.current,
+                trigger: root,
                 start: 'top top',
                 end: '+=650',
-                scrub: 1,
+                scrub: 0.9,
                 pin: true,
                 anticipatePin: 1,
+                invalidateOnRefresh: true,
               },
             });
 
             scrollTimeline
-              .to('.marketing-copy', {
+              .to(copy, {
                 yPercent: -24,
                 opacity: 0,
                 scale: 0.96,
@@ -436,7 +462,7 @@ const MarketingHero = () => {
                 ease: 'none',
               })
               .to(
-                '.poster-wall',
+                wall,
                 {
                   scale: 1.05,
                   yPercent: -4,
@@ -467,7 +493,13 @@ const MarketingHero = () => {
         })
       );
 
-      return () => scrollMedia.revert();
+      return () => {
+        scrollMedia.revert();
+
+        introTimelineRef.current = null;
+
+        unlockIntroScroll();
+      };
     },
     {
       scope: container,
@@ -476,12 +508,24 @@ const MarketingHero = () => {
 
   return (
     <>
-      <CinematicCountdown />
-
       <section
         ref={container}
         className="relative min-h-screen overflow-hidden bg-background"
       >
+        <CinematicCountdown />
+
+        {isIntroPlaying && (
+          <button
+            type="button"
+            onClick={() => introTimelineRef.current?.progress(1)}
+            aria-label="Skip cinematic introduction"
+            className="fixed right-6 bottom-6 z-[10001] inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-black/70 px-4 text-xs font-semibold text-white/85 backdrop-blur-xl transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            Skip intro
+            <ArrowRight className="size-3.5" />
+          </button>
+        )}
+
         <MarketingBackground />
 
         <div className="relative container-content flex min-h-screen items-center">
