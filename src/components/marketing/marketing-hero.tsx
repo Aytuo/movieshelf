@@ -456,16 +456,32 @@ const MarketingHero = () => {
                 const position = MARKETING_POSTER_POSITIONS[index];
 
                 const depth = position?.z ?? 0;
+
                 const intensity = Math.min(
                   1.15,
                   Math.max(0.55, 0.8 + depth / 250)
                 );
 
+                const reflection = poster.querySelector<HTMLElement>(
+                  '.marketing-poster-specular'
+                );
+
+                const setReflectionOpacity = reflection
+                  ? gsap.quickTo(reflection, 'opacity', {
+                      duration: 0.45,
+                      ease: 'power2.out',
+                    })
+                  : null;
+
                 return {
+                  poster,
                   intensity,
 
                   baseRotationX: position?.rotateX ?? 0,
                   baseRotationY: position?.rotateY ?? 0,
+
+                  reflection,
+                  setReflectionOpacity,
 
                   x: gsap.quickTo(poster, 'x', {
                     duration: 0.85,
@@ -500,9 +516,14 @@ const MarketingHero = () => {
                   layer.x(0);
                   layer.y(0);
 
-                  // Restore the original 3D composition.
                   layer.rotationX(layer.baseRotationX);
                   layer.rotationY(layer.baseRotationY);
+
+                  // Fade out dynamic reflections.
+                  layer.setReflectionOpacity?.(0);
+
+                  layer.reflection?.style.setProperty('--light-x', '50%');
+                  layer.reflection?.style.setProperty('--light-y', '50%');
                 });
               };
 
@@ -534,8 +555,9 @@ const MarketingHero = () => {
                   ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
 
                 parallaxLayers.forEach((layer) => {
-                  const { intensity } = layer;
+                  const { intensity, poster, reflection } = layer;
 
+                  // 1. Existing 3D parallax.
                   layer.x(pointerX * 10 * intensity);
                   layer.y(pointerY * 7 * intensity);
 
@@ -546,6 +568,48 @@ const MarketingHero = () => {
                   layer.rotationY(
                     layer.baseRotationY + pointerX * 1.6 * intensity
                   );
+
+                  if (!reflection) return;
+
+                  // 2. Calculate cursor position relative to this poster.
+                  const posterBounds = poster.getBoundingClientRect();
+
+                  if (!posterBounds.width || !posterBounds.height) return;
+
+                  const lightX = gsap.utils.clamp(
+                    0,
+                    100,
+                    ((event.clientX - posterBounds.left) / posterBounds.width) *
+                      100
+                  );
+
+                  const lightY = gsap.utils.clamp(
+                    0,
+                    100,
+                    ((event.clientY - posterBounds.top) / posterBounds.height) *
+                      100
+                  );
+
+                  reflection.style.setProperty('--light-x', `${lightX}%`);
+                  reflection.style.setProperty('--light-y', `${lightY}%`);
+
+                  // 3. Make the highlight weaker as the cursor
+                  // moves further away from the poster.
+                  const centerX = posterBounds.left + posterBounds.width / 2;
+                  const centerY = posterBounds.top + posterBounds.height / 2;
+
+                  const distance = Math.hypot(
+                    (event.clientX - centerX) / (posterBounds.width * 0.9),
+                    (event.clientY - centerY) / (posterBounds.height * 0.9)
+                  );
+
+                  const reflectionStrength = gsap.utils.clamp(
+                    0,
+                    0.48,
+                    (1.55 - distance) * 0.3
+                  );
+
+                  layer.setReflectionOpacity?.(reflectionStrength);
                 });
               };
 
@@ -745,14 +809,39 @@ const MarketingHero = () => {
                           className="object-cover"
                         />
 
+                        {/* Static cinematic reflection */}
                         <div
                           className="pointer-events-none absolute inset-0 mix-blend-screen"
                           style={{ background: lighting.reflection }}
                         />
 
-                        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-white/5" />
+                        {/* Dynamic specular highlight */}
+                        <div
+                          className="marketing-poster-specular pointer-events-none absolute inset-0 z-20 opacity-0 mix-blend-screen"
+                          aria-hidden="true"
+                          style={{
+                            background: `
+                              radial-gradient(
+                                circle at var(--light-x, 50%) var(--light-y, 50%),
+                                rgba(255, 255, 255, 0.32) 0%,
+                                rgba(255, 255, 255, 0.12) 18%,
+                                transparent 48%
+                              ),
+                              linear-gradient(
+                                115deg,
+                                transparent 25%,
+                                rgba(255, 255, 255, 0.10) 48%,
+                                transparent 72%
+                              )
+                            `,
+                          }}
+                        />
 
-                        <div className="absolute inset-x-0 bottom-0 p-4">
+                        {/* Original poster shading */}
+                        <div className="absolute inset-0 z-10 bg-linear-to-t from-black/80 via-transparent to-white/5" />
+
+                        {/* Poster metadata */}
+                        <div className="absolute inset-x-0 bottom-0 z-30 p-4">
                           <p className="text-xs font-semibold text-white">
                             {poster.title}
                           </p>
