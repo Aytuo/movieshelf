@@ -91,27 +91,270 @@ const YourShelfSection = () => {
           });
         }
 
-        // 3. Entire application preview.
-        // No animations are applied to its children.
+        // 3. Application preview — sequential product reveal.
         if (frame) {
+          // Navbar.
+          const navbarElements = gsap.utils.toArray<HTMLElement>(
+            [
+              '.shelf-app-navbar-brand',
+              '.shelf-app-navbar-mobile-brand',
+              '.shelf-app-navbar-links',
+              '.shelf-app-navbar-actions',
+            ].join(','),
+            root
+          );
+
+          // Collection heading.
+          const headingEyebrow = root.querySelector<HTMLElement>(
+            '.shelf-app-heading-eyebrow'
+          );
+
+          const headingTitle = root.querySelector<HTMLElement>(
+            '.shelf-app-heading-title'
+          );
+
+          const headingDescription = root.querySelector<HTMLElement>(
+            '.shelf-app-heading-description'
+          );
+
+          const activityLink = root.querySelector<HTMLElement>(
+            '.shelf-app-activity'
+          );
+
+          // Media filters.
+          const mediaFilterLabel = root.querySelector<HTMLElement>(
+            '.shelf-app-media-filter-label'
+          );
+
+          const mediaFilterOptions = root.querySelector<HTMLElement>(
+            '.shelf-app-media-filter-options'
+          );
+
+          // Status filters.
+          const statusFilterLabel = root.querySelector<HTMLElement>(
+            '.shelf-app-status-filter-label'
+          );
+
+          const statusFilterOptions = root.querySelector<HTMLElement>(
+            '.shelf-app-status-filter-options'
+          );
+
+          // Movie and TV poster cards.
+          const posterCards = gsap.utils.toArray<HTMLElement>(
+            '.shelf-app-poster',
+            root
+          );
+
+          // Initial frame state.
           gsap.set(frame, {
-            opacity: 0,
+            autoAlpha: 0,
             y: 42,
             scale: 0.975,
           });
 
-          const frameTimeline = createMarketingScrollTimeline(frame, {
-            start: () => (isDesktop() ? 'top 18%' : 'top 88%'),
-            end: () => (isDesktop() ? 'top -14%' : 'top 44%'),
-            scrub: true,
+          // Initial navbar state.
+          gsap.set(navbarElements, {
+            autoAlpha: 0,
+            y: -12,
           });
 
-          frameTimeline.to(frame, {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 1,
+          // Initial collection heading state.
+          gsap.set(
+            [
+              headingEyebrow,
+              headingTitle,
+              headingDescription,
+              activityLink,
+            ].filter((element): element is HTMLElement => Boolean(element)),
+            {
+              autoAlpha: 0,
+              y: 14,
+            }
+          );
+
+          // Initial filter state.
+          gsap.set(
+            [
+              mediaFilterLabel,
+              mediaFilterOptions,
+              statusFilterLabel,
+              statusFilterOptions,
+            ].filter((element): element is HTMLElement => Boolean(element)),
+            {
+              autoAlpha: 0,
+              y: 16,
+            }
+          );
+
+          // Initial poster state.
+          gsap.set(posterCards, {
+            autoAlpha: 0,
+            y: 26,
+            scale: 0.96,
+            transformOrigin: '50% 60%',
           });
+
+          // One coordinated scroll-driven timeline.
+          const previewTimeline = createMarketingScrollTimeline(frame, {
+            start: () => (isDesktop() ? 'top 82%' : 'top 90%'),
+
+            end: () =>
+              `+=${Math.round(
+                window.innerHeight * (isDesktop() ? 1.05 : 1.25)
+              )}`,
+
+            scrub: 0.75,
+          });
+
+          // A. Application frame.
+          previewTimeline.to(
+            frame,
+            {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.55,
+              ease: 'power3.out',
+            },
+            0
+          );
+
+          // B. Navbar.
+          previewTimeline.to(
+            navbarElements,
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.42,
+              stagger: 0.07,
+              ease: 'power3.out',
+            },
+            0.3
+          );
+
+          // C. Collection heading.
+          if (headingEyebrow) {
+            previewTimeline.to(
+              headingEyebrow,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.4,
+                ease: 'power3.out',
+              },
+              0.9
+            );
+          }
+
+          if (headingTitle) {
+            previewTimeline.to(
+              headingTitle,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.48,
+                ease: 'power3.out',
+              },
+              1.02
+            );
+          }
+
+          if (headingDescription) {
+            previewTimeline.to(
+              headingDescription,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.45,
+                ease: 'power3.out',
+              },
+              1.18
+            );
+          }
+
+          if (activityLink) {
+            previewTimeline.to(
+              activityLink,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.4,
+                ease: 'power3.out',
+              },
+              1.08
+            );
+          }
+
+          // D. Media filters.
+          if (mediaFilterLabel) {
+            previewTimeline.to(
+              mediaFilterLabel,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.35,
+                ease: 'power3.out',
+              },
+              1.5
+            );
+          }
+
+          if (mediaFilterOptions) {
+            previewTimeline.to(
+              mediaFilterOptions,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.42,
+                ease: 'power3.out',
+              },
+              1.62
+            );
+          }
+
+          // E. Status filters.
+          if (statusFilterLabel) {
+            previewTimeline.to(
+              statusFilterLabel,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.35,
+                ease: 'power3.out',
+              },
+              1.95
+            );
+          }
+
+          if (statusFilterOptions) {
+            previewTimeline.to(
+              statusFilterOptions,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.42,
+                ease: 'power3.out',
+              },
+              2.08
+            );
+          }
+
+          // F. Poster collection — the visual climax.
+          previewTimeline.to(
+            posterCards,
+            {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.65,
+              stagger: {
+                each: 0.085,
+                from: 'start',
+              },
+              ease: 'power3.out',
+            },
+            2.38
+          );
         }
       });
     },
@@ -131,7 +374,7 @@ const YourShelfSection = () => {
           <div className="shelf-preview-frame order-2 overflow-hidden rounded-2xl border border-border/60 bg-background shadow-[0_30px_100px_rgb(0_0_0/35%)] lg:order-1">
             {/* App navbar */}
             <div className="relative grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-border/60 px-3 sm:px-4 md:flex md:justify-between">
-              <div className="flex min-w-0 items-center">
+              <div className="shelf-app-navbar-brand flex min-w-0 items-center">
                 <span
                   aria-hidden="true"
                   className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground md:hidden"
@@ -150,7 +393,7 @@ const YourShelfSection = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-self-center md:hidden">
+              <div className="shelf-app-navbar-mobile-brand flex items-center justify-self-center md:hidden">
                 <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
                   <Clapperboard className="size-3.5" />
                 </span>
@@ -160,14 +403,14 @@ const YourShelfSection = () => {
                 </span>
               </div>
 
-              <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center justify-center gap-3 text-[10px] font-medium text-muted-foreground md:flex lg:gap-4">
+              <nav className="shelf-app-navbar-links absolute left-1/2 hidden -translate-x-1/2 items-center justify-center gap-3 text-[10px] font-medium text-muted-foreground md:flex lg:gap-4">
                 <span>Movies</span>
                 <span>TV Series</span>
                 <span>Discover</span>
                 <span>Rankings</span>
               </nav>
 
-              <div className="flex shrink-0 items-center gap-1.5 justify-self-end md:flex-1 md:justify-end">
+              <div className="shelf-app-navbar-actions flex shrink-0 items-center gap-1.5 justify-self-end md:flex-1 md:justify-end">
                 <span
                   aria-hidden="true"
                   className="flex size-7 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground"
@@ -197,33 +440,33 @@ const YourShelfSection = () => {
             <div className="p-4 sm:p-5">
               <div className="flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium tracking-[0.16em] text-primary uppercase">
+                  <p className="shelf-app-heading-eyebrow text-[10px] font-medium tracking-[0.16em] text-primary uppercase">
                     Your collection
                   </p>
 
-                  <h3 className="mt-1 font-heading text-xl font-semibold">
+                  <h3 className="shelf-app-heading-title mt-1 font-heading text-xl font-semibold">
                     My Shelf
                   </h3>
 
-                  <p className="mt-1 hidden max-w-md text-xs leading-5 text-muted-foreground sm:block">
+                  <p className="shelf-app-heading-description mt-1 hidden max-w-md text-xs leading-5 text-muted-foreground sm:block">
                     Everything you&apos;ve decided deserves a place in your
                     personal collection.
                   </p>
                 </div>
 
-                <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-muted-foreground">
+                <span className="shelf-app-activity inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-muted-foreground">
                   Activity
                   <ArrowRight className="size-3" />
                 </span>
               </div>
 
               {/* Media filters */}
-              <div className="mt-5">
-                <p className="mb-2 text-[10px] font-medium text-muted-foreground">
+              <div className="shelf-app-media-filters mt-5">
+                <p className="shelf-app-media-filter-label mb-2 text-xs font-medium text-muted-foreground">
                   Media
                 </p>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="shelf-app-media-filter-options flex flex-wrap gap-1.5">
                   <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary-muted px-2 py-1.5 text-[10px] font-medium text-primary">
                     All{' '}
                     <span className="opacity-60">
@@ -248,12 +491,12 @@ const YourShelfSection = () => {
               </div>
 
               {/* Status filters */}
-              <div className="mt-4">
-                <p className="mb-2 text-[10px] font-medium text-muted-foreground">
+              <div className="shelf-app-status-filters mt-4">
+                <p className="shelf-app-status-filter-label mb-2 text-xs font-medium text-muted-foreground">
                   Status
                 </p>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="shelf-app-status-filter-options flex flex-wrap gap-1.5">
                   <span className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary-muted px-2 py-1.5 text-[10px] font-medium text-primary">
                     <Library className="size-3" />
                     All{' '}
@@ -290,9 +533,12 @@ const YourShelfSection = () => {
               </div>
 
               {/* Media grid */}
-              <div className="mt-6 grid grid-cols-3 gap-x-2.5 gap-y-4 sm:grid-cols-5">
+              <div className="shelf-app-media-grid mt-6 grid grid-cols-3 gap-x-2.5 gap-y-4 sm:grid-cols-5">
                 {titles.map((title) => (
-                  <div key={title.title} className="group min-w-0">
+                  <div
+                    key={title.title}
+                    className="shelf-app-poster group min-w-0"
+                  >
                     <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface">
                       <Image
                         src={title.image}
