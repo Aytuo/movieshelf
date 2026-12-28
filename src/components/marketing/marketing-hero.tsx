@@ -440,6 +440,131 @@ const MarketingHero = () => {
 
           if (!wall || !copy) return;
 
+          // 5. Cursor-driven poster parallax.
+          // Only enabled on desktop devices with a fine pointer.
+          scrollMedia.add(
+            '(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+            () => {
+              const posterLayers = gsap.utils.toArray<HTMLElement>(
+                '.marketing-poster-position',
+                root
+              );
+
+              // Each poster gets a different movement intensity,
+              // depending on its initial Z position.
+              const parallaxLayers = posterLayers.map((poster, index) => {
+                const position = MARKETING_POSTER_POSITIONS[index];
+
+                const depth = position?.z ?? 0;
+                const intensity = Math.min(
+                  1.15,
+                  Math.max(0.55, 0.8 + depth / 250)
+                );
+
+                return {
+                  intensity,
+
+                  baseRotationX: position?.rotateX ?? 0,
+                  baseRotationY: position?.rotateY ?? 0,
+
+                  x: gsap.quickTo(poster, 'x', {
+                    duration: 0.85,
+                    ease: 'power3.out',
+                  }),
+
+                  y: gsap.quickTo(poster, 'y', {
+                    duration: 0.85,
+                    ease: 'power3.out',
+                  }),
+
+                  rotationX: gsap.quickTo(poster, 'rotationX', {
+                    duration: 0.85,
+                    ease: 'power3.out',
+                  }),
+
+                  rotationY: gsap.quickTo(poster, 'rotationY', {
+                    duration: 0.85,
+                    ease: 'power3.out',
+                  }),
+                };
+              });
+
+              let isPointerOverWall = false;
+
+              const resetParallax = () => {
+                if (!isPointerOverWall) return;
+
+                isPointerOverWall = false;
+
+                parallaxLayers.forEach((layer) => {
+                  layer.x(0);
+                  layer.y(0);
+
+                  // Restore the original 3D composition.
+                  layer.rotationX(layer.baseRotationX);
+                  layer.rotationY(layer.baseRotationY);
+                });
+              };
+
+              const handlePointerMove = (event: PointerEvent) => {
+                if (event.pointerType !== 'mouse') return;
+
+                const bounds = wall.getBoundingClientRect();
+
+                if (!bounds.width || !bounds.height) return;
+
+                const isInsideWall =
+                  event.clientX >= bounds.left &&
+                  event.clientX <= bounds.right &&
+                  event.clientY >= bounds.top &&
+                  event.clientY <= bounds.bottom;
+
+                if (!isInsideWall) {
+                  resetParallax();
+                  return;
+                }
+
+                isPointerOverWall = true;
+
+                // Normalize pointer coordinates to -1 ... 1.
+                const pointerX =
+                  ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+
+                const pointerY =
+                  ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
+
+                parallaxLayers.forEach((layer) => {
+                  const { intensity } = layer;
+
+                  layer.x(pointerX * 10 * intensity);
+                  layer.y(pointerY * 7 * intensity);
+
+                  layer.rotationX(
+                    layer.baseRotationX - pointerY * 1.2 * intensity
+                  );
+
+                  layer.rotationY(
+                    layer.baseRotationY + pointerX * 1.6 * intensity
+                  );
+                });
+              };
+
+              root.addEventListener('pointermove', handlePointerMove, {
+                passive: true,
+              });
+
+              root.addEventListener('pointerleave', resetParallax);
+
+              // Remove listeners when the media query stops matching.
+              return () => {
+                root.removeEventListener('pointermove', handlePointerMove);
+                root.removeEventListener('pointerleave', resetParallax);
+
+                resetParallax();
+              };
+            }
+          );
+
           scrollMedia.add('(min-width: 1024px)', () => {
             const scrollTimeline = gsap.timeline({
               scrollTrigger: {
