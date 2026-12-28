@@ -11,7 +11,6 @@ import gsap from 'gsap';
 import { Star } from 'lucide-react';
 import { useRef } from 'react';
 import {
-  createMarketingIntroTimeline,
   createMarketingScrollTimeline,
   withMarketingMotion,
 } from './marketing-motion';
@@ -60,21 +59,81 @@ const YourTasteSection = () => {
         const isDesktop = () =>
           window.matchMedia('(min-width: 1024px)').matches;
 
+        let introObserver: IntersectionObserver | null = null;
+
         // 1. Editorial introduction.
+        // IntersectionObserver detects actual viewport entry,
+        // independently from the sticky positioning.
         if (copy && eyebrow && title && description) {
-          createMarketingIntroTimeline({
-            trigger: copy,
-            eyebrow,
-            title,
-            description,
-            start: 'top 88%',
-            end: 'top 42%',
-            scrub: true,
+          gsap.set(eyebrow, {
+            autoAlpha: 0,
+            y: 16,
           });
+
+          gsap.set(title, {
+            autoAlpha: 0,
+            y: 28,
+          });
+
+          gsap.set(description, {
+            autoAlpha: 0,
+            y: 20,
+          });
+
+          const introTimeline = gsap.timeline({
+            paused: true,
+            defaults: {
+              ease: 'power3.out',
+            },
+          });
+
+          introTimeline
+            .to(eyebrow, {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.55,
+            })
+            .to(
+              title,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.78,
+              },
+              '-=0.12'
+            )
+            .to(
+              description,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.65,
+              },
+              '-=0.18'
+            );
+
+          introObserver = new IntersectionObserver(
+            (entries, observer) => {
+              const isVisible = entries.some((entry) => entry.isIntersecting);
+
+              if (!isVisible) return;
+
+              observer.disconnect();
+              introTimeline.play(0);
+            },
+            {
+              threshold: 0.12,
+              rootMargin: '0px 0px -8% 0px',
+            }
+          );
+
+          introObserver.observe(copy);
         }
 
         // 2. Analytics content.
-        if (!overview) return;
+        if (!overview) {
+          return () => introObserver?.disconnect();
+        }
 
         gsap.set(stats, {
           opacity: 0,
@@ -201,6 +260,8 @@ const YourTasteSection = () => {
           },
           3.9
         );
+
+        return () => introObserver?.disconnect();
       });
     },
     {
@@ -215,9 +276,9 @@ const YourTasteSection = () => {
       className="border-b border-border/60 bg-surface/20"
     >
       <div className="container-content py-24 lg:py-32">
-        <div className="grid items-center gap-14 lg:grid-cols-[0.75fr_1.25fr]">
+        <div className="grid items-center gap-14 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
           {/* Editorial copy */}
-          <div className="taste-copy">
+          <div className="taste-copy lg:sticky lg:top-28 lg:self-start">
             <p className="taste-eyebrow eyebrow">Your taste</p>
 
             <h2 className="taste-title mt-5 font-heading text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
