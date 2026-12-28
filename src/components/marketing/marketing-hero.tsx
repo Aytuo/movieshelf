@@ -547,34 +547,28 @@ const MarketingHero = () => {
 
                 isPointerOverWall = true;
 
-                // Normalize pointer coordinates to -1 ... 1.
                 const pointerX =
                   ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
 
                 const pointerY =
                   ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
 
-                parallaxLayers.forEach((layer) => {
-                  const { intensity, poster, reflection } = layer;
+                // Phase 1: read all poster measurements before changing styles.
+                const posterMetrics = parallaxLayers.map((layer) => {
+                  const posterBounds = layer.poster.getBoundingClientRect();
 
-                  // 1. Existing 3D parallax.
-                  layer.x(pointerX * 10 * intensity);
-                  layer.y(pointerY * 7 * intensity);
-
-                  layer.rotationX(
-                    layer.baseRotationX - pointerY * 1.2 * intensity
-                  );
-
-                  layer.rotationY(
-                    layer.baseRotationY + pointerX * 1.6 * intensity
-                  );
-
-                  if (!reflection) return;
-
-                  // 2. Calculate cursor position relative to this poster.
-                  const posterBounds = poster.getBoundingClientRect();
-
-                  if (!posterBounds.width || !posterBounds.height) return;
+                  if (
+                    !layer.reflection ||
+                    !posterBounds.width ||
+                    !posterBounds.height
+                  ) {
+                    return {
+                      layer,
+                      lightX: 50,
+                      lightY: 50,
+                      strength: 0,
+                    };
+                  }
 
                   const lightX = gsap.utils.clamp(
                     0,
@@ -590,11 +584,6 @@ const MarketingHero = () => {
                       100
                   );
 
-                  reflection.style.setProperty('--light-x', `${lightX}%`);
-                  reflection.style.setProperty('--light-y', `${lightY}%`);
-
-                  // 3. Make the highlight weaker as the cursor
-                  // moves further away from the poster.
                   const centerX = posterBounds.left + posterBounds.width / 2;
                   const centerY = posterBounds.top + posterBounds.height / 2;
 
@@ -603,13 +592,42 @@ const MarketingHero = () => {
                     (event.clientY - centerY) / (posterBounds.height * 0.9)
                   );
 
-                  const reflectionStrength = gsap.utils.clamp(
+                  const strength = gsap.utils.clamp(
                     0,
                     0.48,
                     (1.55 - distance) * 0.3
                   );
 
-                  layer.setReflectionOpacity?.(reflectionStrength);
+                  return {
+                    layer,
+                    lightX,
+                    lightY,
+                    strength,
+                  };
+                });
+
+                // Phase 2: update transforms and reflections.
+                posterMetrics.forEach(({ layer, lightX, lightY, strength }) => {
+                  const { intensity } = layer;
+
+                  layer.x(pointerX * 10 * intensity);
+                  layer.y(pointerY * 7 * intensity);
+
+                  layer.rotationX(
+                    layer.baseRotationX - pointerY * 1.2 * intensity
+                  );
+
+                  layer.rotationY(
+                    layer.baseRotationY + pointerX * 1.6 * intensity
+                  );
+
+                  if (!layer.reflection) return;
+
+                  layer.reflection.style.setProperty('--light-x', `${lightX}%`);
+
+                  layer.reflection.style.setProperty('--light-y', `${lightY}%`);
+
+                  layer.setReflectionOpacity?.(strength);
                 });
               };
 
