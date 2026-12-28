@@ -91,170 +91,202 @@ const YourShelfSection = () => {
           });
         }
 
-        // 3. Application preview — viewport-based product reveal.
+        // 3. Application preview — viewport-based reveal.
         if (frame) {
-          /**
-           * Reveal a group when its own section enters the viewport.
-           * Unlike scrubbed timelines, the animation can finish while
-           * the user is looking at the element.
-           */
-          const revealOnEnter = (
+          type RevealTask = {
+            trigger: HTMLElement;
+            elements: HTMLElement[];
+            y: number;
+            scale?: number;
+            delay: number;
+            stagger: number;
+            duration: number;
+          };
+
+          const tasks: RevealTask[] = [];
+
+          const queueReveal = (
             trigger: HTMLElement | null,
-            elements: HTMLElement[],
+            elements: (HTMLElement | null)[],
             {
               y = 14,
               scale,
-              stagger = 0.07,
               delay = 0,
+              stagger = 0.07,
               duration = 0.7,
-              start = 'top 82%',
             }: {
               y?: number;
               scale?: number;
-              stagger?: number;
               delay?: number;
+              stagger?: number;
               duration?: number;
-              start?: string;
             } = {}
           ) => {
-            if (!trigger || elements.length === 0) return;
+            if (!trigger) return;
 
-            gsap.fromTo(
-              elements,
-              {
-                autoAlpha: 0,
-                y,
-                ...(scale !== undefined ? { scale } : {}),
-              },
-              {
-                autoAlpha: 1,
-                y: 0,
-                ...(scale !== undefined ? { scale: 1 } : {}),
-                duration,
-                delay,
-                stagger,
-                ease: 'power3.out',
-                overwrite: 'auto',
-                scrollTrigger: {
-                  trigger,
-                  start,
-                  toggleActions: 'play none none reverse',
-                  invalidateOnRefresh: true,
-                },
-              }
+            const targets = elements.filter(
+              (element): element is HTMLElement =>
+                element !== null && element.getClientRects().length > 0
             );
+
+            if (targets.length === 0) return;
+
+            gsap.set(targets, {
+              autoAlpha: 0,
+              y,
+              ...(scale !== undefined ? { scale } : {}),
+            });
+
+            tasks.push({
+              trigger,
+              elements: targets,
+              y,
+              scale,
+              delay,
+              stagger,
+              duration,
+            });
           };
 
           // A. Application frame.
-          // Do not hide the frame with autoAlpha: its children have
-          // independent visibility triggers.
-          gsap.fromTo(
-            frame,
-            {
-              y: 26,
-              scale: 0.99,
-            },
-            {
-              y: 0,
-              scale: 1,
-              duration: 0.8,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: frame,
-                start: 'top 90%',
-                toggleActions: 'play none none reverse',
-                invalidateOnRefresh: true,
-              },
-            }
-          );
+          queueReveal(frame, [frame], {
+            y: 26,
+            scale: 0.99,
+            duration: 0.85,
+          });
 
           // B. Navbar.
           const navbar = root.querySelector<HTMLElement>('.shelf-app-navbar');
 
-          const navbarElements = gsap.utils
-            .toArray<HTMLElement>(
-              [
-                '.shelf-app-navbar-brand',
-                '.shelf-app-navbar-mobile-brand',
-                '.shelf-app-navbar-links',
-                '.shelf-app-navbar-actions',
-              ].join(','),
-              root
-            )
-            .filter((element) => element.getClientRects().length > 0);
+          const navbarElements = gsap.utils.toArray<HTMLElement>(
+            [
+              '.shelf-app-navbar-brand',
+              '.shelf-app-navbar-mobile-brand',
+              '.shelf-app-navbar-links',
+              '.shelf-app-navbar-actions',
+            ].join(','),
+            root
+          );
 
-          revealOnEnter(navbar, navbarElements, {
+          queueReveal(navbar, navbarElements, {
             y: -10,
             stagger: 0.06,
-            duration: 0.65,
+            delay: 0.08,
           });
 
           // C. Collection heading.
           const heading = root.querySelector<HTMLElement>('.shelf-app-heading');
 
-          const headingElements = [
-            root.querySelector<HTMLElement>('.shelf-app-heading-eyebrow'),
-            root.querySelector<HTMLElement>('.shelf-app-heading-title'),
-            root.querySelector<HTMLElement>('.shelf-app-heading-description'),
-            root.querySelector<HTMLElement>('.shelf-app-activity'),
-          ].filter((element): element is HTMLElement => Boolean(element));
-
-          revealOnEnter(heading, headingElements, {
-            y: 16,
-            stagger: 0.09,
-            duration: 0.72,
-          });
+          queueReveal(
+            heading,
+            [
+              root.querySelector('.shelf-app-heading-eyebrow'),
+              root.querySelector('.shelf-app-heading-title'),
+              root.querySelector('.shelf-app-heading-description'),
+              root.querySelector('.shelf-app-activity'),
+            ],
+            {
+              y: 16,
+              stagger: 0.09,
+              delay: 0.14,
+              duration: 0.75,
+            }
+          );
 
           // D. Media filters.
           const mediaFilters = root.querySelector<HTMLElement>(
             '.shelf-app-media-filters'
           );
 
-          const mediaFilterElements = [
-            root.querySelector<HTMLElement>('.shelf-app-media-filter-label'),
-            root.querySelector<HTMLElement>('.shelf-app-media-filter-options'),
-          ].filter((element): element is HTMLElement => Boolean(element));
-
-          revealOnEnter(mediaFilters, mediaFilterElements, {
-            y: 14,
-            stagger: 0.12,
-            duration: 0.65,
-          });
+          queueReveal(
+            mediaFilters,
+            [
+              root.querySelector('.shelf-app-media-filter-label'),
+              root.querySelector('.shelf-app-media-filter-options'),
+            ],
+            {
+              y: 14,
+              stagger: 0.12,
+              delay: 0.12,
+            }
+          );
 
           // E. Status filters.
           const statusFilters = root.querySelector<HTMLElement>(
             '.shelf-app-status-filters'
           );
 
-          const statusFilterElements = [
-            root.querySelector<HTMLElement>('.shelf-app-status-filter-label'),
-            root.querySelector<HTMLElement>('.shelf-app-status-filter-options'),
-          ].filter((element): element is HTMLElement => Boolean(element));
+          queueReveal(
+            statusFilters,
+            [
+              root.querySelector('.shelf-app-status-filter-label'),
+              root.querySelector('.shelf-app-status-filter-options'),
+            ],
+            {
+              y: 14,
+              stagger: 0.12,
+              delay: 0.12,
+            }
+          );
 
-          revealOnEnter(statusFilters, statusFilterElements, {
-            y: 14,
-            stagger: 0.12,
-            duration: 0.65,
-          });
-
-          // F. Posters.
-          // Every poster has its own trigger, so the next row does not
-          // animate before it becomes visible on smaller screens.
-          const posterCards = gsap.utils.toArray<HTMLElement>(
+          // F. Individual posters.
+          const posters = gsap.utils.toArray<HTMLElement>(
             '.shelf-app-poster',
             root
           );
 
-          posterCards.forEach((poster, index) => {
-            revealOnEnter(poster, [poster], {
+          posters.forEach((poster, index) => {
+            queueReveal(poster, [poster], {
               y: 24,
               scale: 0.96,
-              stagger: 0,
-              delay: index * 0.045,
-              duration: 0.7,
-              start: 'top 86%',
+              delay: index * 0.055,
+              duration: 0.75,
             });
           });
+
+          // One observer handles all preview elements.
+          const tasksByTrigger = new Map<Element, RevealTask>();
+
+          tasks.forEach((task) => {
+            tasksByTrigger.set(task.trigger, task);
+          });
+
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+
+                const task = tasksByTrigger.get(entry.target);
+
+                if (!task) return;
+
+                gsap.to(task.elements, {
+                  autoAlpha: 1,
+                  y: 0,
+                  ...(task.scale !== undefined ? { scale: 1 } : {}),
+                  duration: task.duration,
+                  delay: task.delay,
+                  stagger: task.stagger,
+                  ease: 'power3.out',
+                  overwrite: 'auto',
+                });
+
+                observer.unobserve(entry.target);
+                tasksByTrigger.delete(entry.target);
+              });
+            },
+            {
+              threshold: 0.12,
+              rootMargin: '0px 0px -10% 0px',
+            }
+          );
+
+          tasks.forEach((task) => {
+            observer.observe(task.trigger);
+          });
+
+          // Cleanup when the media context is reverted.
+          return () => observer.disconnect();
         }
       });
     },

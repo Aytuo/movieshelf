@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type MarketingMotionSetup = (root: HTMLElement) => void;
+type MarketingMotionSetup = (root: HTMLElement) => void | (() => void);
 
 type MarketingScrollPosition = string | (() => string);
 
@@ -153,9 +153,7 @@ export const withMarketingMotion = (
 ) => {
   const media = gsap.matchMedia();
 
-  media.add('(prefers-reduced-motion: no-preference)', () => {
-    setup(root);
-  });
+  media.add('(prefers-reduced-motion: no-preference)', () => setup(root));
 
   return () => media.revert();
 };
