@@ -5,7 +5,6 @@ import gsap from 'gsap';
 import { Bookmark, Film, Star } from 'lucide-react';
 import { useRef } from 'react';
 import {
-  createMarketingIntroTimeline,
   createMarketingScrollTimeline,
   withMarketingMotion,
 } from './marketing-motion';
@@ -57,23 +56,80 @@ const PhilosophySection = () => {
         const pillars =
           root.querySelectorAll<HTMLElement>('.philosophy-pillar');
 
-        // 1. Editorial introduction.
-        if (copy && eyebrow && description && titleLines.length > 0) {
-          createMarketingIntroTimeline({
-            trigger: copy,
-            eyebrow,
-            titleLines,
-            description,
-            start: 'top 88%',
-            end: 'top 42%',
-            scrub: true,
-          });
-        }
-
-        // 2. Editorial pillar choreography.
+        // Shared breakpoint detection.
         const isDesktop = () =>
           window.matchMedia('(min-width: 1024px)').matches;
 
+        // 1. Editorial introduction.
+        // This is a discrete entrance animation, not scroll-scrubbed.
+        if (copy && eyebrow && description && titleLines.length > 0) {
+          const lines = Array.from(titleLines);
+
+          // Initial states.
+          gsap.set(eyebrow, {
+            autoAlpha: 0,
+            y: 16,
+          });
+
+          gsap.set(lines, {
+            autoAlpha: 0,
+            yPercent: 110,
+          });
+
+          gsap.set(description, {
+            autoAlpha: 0,
+            y: 20,
+          });
+
+          // Play the entire sequence once the complete copy
+          // has comfortably entered the viewport.
+          const introTimeline = gsap.timeline({
+            defaults: {
+              ease: 'power3.out',
+            },
+            scrollTrigger: {
+              trigger: copy,
+
+              start: () => (isDesktop() ? 'bottom 88%' : 'bottom 90%'),
+
+              toggleActions: 'play none none reverse',
+
+              invalidateOnRefresh: true,
+            },
+          });
+
+          // Eyebrow.
+          introTimeline.to(eyebrow, {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.55,
+          });
+
+          // Editorial title.
+          introTimeline.to(
+            lines,
+            {
+              autoAlpha: 1,
+              yPercent: 0,
+              duration: 0.75,
+              stagger: 0.1,
+            },
+            '-=0.12'
+          );
+
+          // Supporting description.
+          introTimeline.to(
+            description,
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.6,
+            },
+            '-=0.18'
+          );
+        }
+
+        // 2. Editorial pillar choreography.
         if (pillarsContainer && pillars.length > 0) {
           const pillarIcons = gsap.utils.toArray<HTMLElement>(
             '.philosophy-pillar-icon',
