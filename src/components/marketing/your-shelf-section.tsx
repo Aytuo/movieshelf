@@ -91,270 +91,170 @@ const YourShelfSection = () => {
           });
         }
 
-        // 3. Application preview — sequential product reveal.
+        // 3. Application preview — viewport-based product reveal.
         if (frame) {
-          // Navbar.
-          const navbarElements = gsap.utils.toArray<HTMLElement>(
-            [
-              '.shelf-app-navbar-brand',
-              '.shelf-app-navbar-mobile-brand',
-              '.shelf-app-navbar-links',
-              '.shelf-app-navbar-actions',
-            ].join(','),
-            root
+          /**
+           * Reveal a group when its own section enters the viewport.
+           * Unlike scrubbed timelines, the animation can finish while
+           * the user is looking at the element.
+           */
+          const revealOnEnter = (
+            trigger: HTMLElement | null,
+            elements: HTMLElement[],
+            {
+              y = 14,
+              scale,
+              stagger = 0.07,
+              delay = 0,
+              duration = 0.7,
+              start = 'top 82%',
+            }: {
+              y?: number;
+              scale?: number;
+              stagger?: number;
+              delay?: number;
+              duration?: number;
+              start?: string;
+            } = {}
+          ) => {
+            if (!trigger || elements.length === 0) return;
+
+            gsap.fromTo(
+              elements,
+              {
+                autoAlpha: 0,
+                y,
+                ...(scale !== undefined ? { scale } : {}),
+              },
+              {
+                autoAlpha: 1,
+                y: 0,
+                ...(scale !== undefined ? { scale: 1 } : {}),
+                duration,
+                delay,
+                stagger,
+                ease: 'power3.out',
+                overwrite: 'auto',
+                scrollTrigger: {
+                  trigger,
+                  start,
+                  toggleActions: 'play none none reverse',
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          };
+
+          // A. Application frame.
+          // Do not hide the frame with autoAlpha: its children have
+          // independent visibility triggers.
+          gsap.fromTo(
+            frame,
+            {
+              y: 26,
+              scale: 0.99,
+            },
+            {
+              y: 0,
+              scale: 1,
+              duration: 0.8,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: frame,
+                start: 'top 90%',
+                toggleActions: 'play none none reverse',
+                invalidateOnRefresh: true,
+              },
+            }
           );
 
-          // Collection heading.
-          const headingEyebrow = root.querySelector<HTMLElement>(
-            '.shelf-app-heading-eyebrow'
+          // B. Navbar.
+          const navbar = root.querySelector<HTMLElement>('.shelf-app-navbar');
+
+          const navbarElements = gsap.utils
+            .toArray<HTMLElement>(
+              [
+                '.shelf-app-navbar-brand',
+                '.shelf-app-navbar-mobile-brand',
+                '.shelf-app-navbar-links',
+                '.shelf-app-navbar-actions',
+              ].join(','),
+              root
+            )
+            .filter((element) => element.getClientRects().length > 0);
+
+          revealOnEnter(navbar, navbarElements, {
+            y: -10,
+            stagger: 0.06,
+            duration: 0.65,
+          });
+
+          // C. Collection heading.
+          const heading = root.querySelector<HTMLElement>('.shelf-app-heading');
+
+          const headingElements = [
+            root.querySelector<HTMLElement>('.shelf-app-heading-eyebrow'),
+            root.querySelector<HTMLElement>('.shelf-app-heading-title'),
+            root.querySelector<HTMLElement>('.shelf-app-heading-description'),
+            root.querySelector<HTMLElement>('.shelf-app-activity'),
+          ].filter((element): element is HTMLElement => Boolean(element));
+
+          revealOnEnter(heading, headingElements, {
+            y: 16,
+            stagger: 0.09,
+            duration: 0.72,
+          });
+
+          // D. Media filters.
+          const mediaFilters = root.querySelector<HTMLElement>(
+            '.shelf-app-media-filters'
           );
 
-          const headingTitle = root.querySelector<HTMLElement>(
-            '.shelf-app-heading-title'
+          const mediaFilterElements = [
+            root.querySelector<HTMLElement>('.shelf-app-media-filter-label'),
+            root.querySelector<HTMLElement>('.shelf-app-media-filter-options'),
+          ].filter((element): element is HTMLElement => Boolean(element));
+
+          revealOnEnter(mediaFilters, mediaFilterElements, {
+            y: 14,
+            stagger: 0.12,
+            duration: 0.65,
+          });
+
+          // E. Status filters.
+          const statusFilters = root.querySelector<HTMLElement>(
+            '.shelf-app-status-filters'
           );
 
-          const headingDescription = root.querySelector<HTMLElement>(
-            '.shelf-app-heading-description'
-          );
+          const statusFilterElements = [
+            root.querySelector<HTMLElement>('.shelf-app-status-filter-label'),
+            root.querySelector<HTMLElement>('.shelf-app-status-filter-options'),
+          ].filter((element): element is HTMLElement => Boolean(element));
 
-          const activityLink = root.querySelector<HTMLElement>(
-            '.shelf-app-activity'
-          );
+          revealOnEnter(statusFilters, statusFilterElements, {
+            y: 14,
+            stagger: 0.12,
+            duration: 0.65,
+          });
 
-          // Media filters.
-          const mediaFilterLabel = root.querySelector<HTMLElement>(
-            '.shelf-app-media-filter-label'
-          );
-
-          const mediaFilterOptions = root.querySelector<HTMLElement>(
-            '.shelf-app-media-filter-options'
-          );
-
-          // Status filters.
-          const statusFilterLabel = root.querySelector<HTMLElement>(
-            '.shelf-app-status-filter-label'
-          );
-
-          const statusFilterOptions = root.querySelector<HTMLElement>(
-            '.shelf-app-status-filter-options'
-          );
-
-          // Movie and TV poster cards.
+          // F. Posters.
+          // Every poster has its own trigger, so the next row does not
+          // animate before it becomes visible on smaller screens.
           const posterCards = gsap.utils.toArray<HTMLElement>(
             '.shelf-app-poster',
             root
           );
 
-          // Initial frame state.
-          gsap.set(frame, {
-            autoAlpha: 0,
-            y: 42,
-            scale: 0.975,
+          posterCards.forEach((poster, index) => {
+            revealOnEnter(poster, [poster], {
+              y: 24,
+              scale: 0.96,
+              stagger: 0,
+              delay: index * 0.045,
+              duration: 0.7,
+              start: 'top 86%',
+            });
           });
-
-          // Initial navbar state.
-          gsap.set(navbarElements, {
-            autoAlpha: 0,
-            y: -12,
-          });
-
-          // Initial collection heading state.
-          gsap.set(
-            [
-              headingEyebrow,
-              headingTitle,
-              headingDescription,
-              activityLink,
-            ].filter((element): element is HTMLElement => Boolean(element)),
-            {
-              autoAlpha: 0,
-              y: 14,
-            }
-          );
-
-          // Initial filter state.
-          gsap.set(
-            [
-              mediaFilterLabel,
-              mediaFilterOptions,
-              statusFilterLabel,
-              statusFilterOptions,
-            ].filter((element): element is HTMLElement => Boolean(element)),
-            {
-              autoAlpha: 0,
-              y: 16,
-            }
-          );
-
-          // Initial poster state.
-          gsap.set(posterCards, {
-            autoAlpha: 0,
-            y: 26,
-            scale: 0.96,
-            transformOrigin: '50% 60%',
-          });
-
-          // One coordinated scroll-driven timeline.
-          const previewTimeline = createMarketingScrollTimeline(frame, {
-            start: () => (isDesktop() ? 'top 82%' : 'top 90%'),
-
-            end: () =>
-              `+=${Math.round(
-                window.innerHeight * (isDesktop() ? 1.05 : 1.25)
-              )}`,
-
-            scrub: 0.75,
-          });
-
-          // A. Application frame.
-          previewTimeline.to(
-            frame,
-            {
-              autoAlpha: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.55,
-              ease: 'power3.out',
-            },
-            0
-          );
-
-          // B. Navbar.
-          previewTimeline.to(
-            navbarElements,
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.42,
-              stagger: 0.07,
-              ease: 'power3.out',
-            },
-            0.3
-          );
-
-          // C. Collection heading.
-          if (headingEyebrow) {
-            previewTimeline.to(
-              headingEyebrow,
-              {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.4,
-                ease: 'power3.out',
-              },
-              0.9
-            );
-          }
-
-          if (headingTitle) {
-            previewTimeline.to(
-              headingTitle,
-              {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.48,
-                ease: 'power3.out',
-              },
-              1.02
-            );
-          }
-
-          if (headingDescription) {
-            previewTimeline.to(
-              headingDescription,
-              {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.45,
-                ease: 'power3.out',
-              },
-              1.18
-            );
-          }
-
-          if (activityLink) {
-            previewTimeline.to(
-              activityLink,
-              {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.4,
-                ease: 'power3.out',
-              },
-              1.08
-            );
-          }
-
-          // D. Media filters.
-          if (mediaFilterLabel) {
-            previewTimeline.to(
-              mediaFilterLabel,
-              {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.35,
-                ease: 'power3.out',
-              },
-              1.5
-            );
-          }
-
-          if (mediaFilterOptions) {
-            previewTimeline.to(
-              mediaFilterOptions,
-              {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.42,
-                ease: 'power3.out',
-              },
-              1.62
-            );
-          }
-
-          // E. Status filters.
-          if (statusFilterLabel) {
-            previewTimeline.to(
-              statusFilterLabel,
-              {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.35,
-                ease: 'power3.out',
-              },
-              1.95
-            );
-          }
-
-          if (statusFilterOptions) {
-            previewTimeline.to(
-              statusFilterOptions,
-              {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.42,
-                ease: 'power3.out',
-              },
-              2.08
-            );
-          }
-
-          // F. Poster collection — the visual climax.
-          previewTimeline.to(
-            posterCards,
-            {
-              autoAlpha: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.65,
-              stagger: {
-                each: 0.085,
-                from: 'start',
-              },
-              ease: 'power3.out',
-            },
-            2.38
-          );
         }
       });
     },
@@ -373,7 +273,7 @@ const YourShelfSection = () => {
         <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="shelf-preview-frame order-2 overflow-hidden rounded-2xl border border-border/60 bg-background shadow-[0_30px_100px_rgb(0_0_0/35%)] lg:order-1">
             {/* App navbar */}
-            <div className="relative grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-border/60 px-3 sm:px-4 md:flex md:justify-between">
+            <div className="shelf-app-navbar relative grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-border/60 px-3 sm:px-4 md:flex md:justify-between">
               <div className="shelf-app-navbar-brand flex min-w-0 items-center">
                 <span
                   aria-hidden="true"
@@ -438,7 +338,7 @@ const YourShelfSection = () => {
 
             {/* Shelf page */}
             <div className="p-4 sm:p-5">
-              <div className="flex items-end justify-between gap-3">
+              <div className="shelf-app-heading flex items-end justify-between gap-3">
                 <div className="min-w-0">
                   <p className="shelf-app-heading-eyebrow text-[10px] font-medium tracking-[0.16em] text-primary uppercase">
                     Your collection
