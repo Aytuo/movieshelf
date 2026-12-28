@@ -70,32 +70,136 @@ const PhilosophySection = () => {
           });
         }
 
-        // 2. Content reveal.
-        // Desktop: starts exactly after the introduction.
-        // Mobile: starts when the cards naturally enter the viewport.
+        // 2. Editorial pillar choreography.
         const isDesktop = () =>
           window.matchMedia('(min-width: 1024px)').matches;
 
         if (pillarsContainer && pillars.length > 0) {
-          gsap.set(pillars, {
-            opacity: 0,
-            y: 28,
+          const pillarIcons = gsap.utils.toArray<HTMLElement>(
+            '.philosophy-pillar-icon',
+            root
+          );
+
+          const pillarEyebrows = gsap.utils.toArray<HTMLElement>(
+            '.philosophy-pillar-eyebrow',
+            root
+          );
+
+          const pillarTitles = gsap.utils.toArray<HTMLElement>(
+            '.philosophy-pillar-title',
+            root
+          );
+
+          const pillarDescriptions = gsap.utils.toArray<HTMLElement>(
+            '.philosophy-pillar-description',
+            root
+          );
+
+          // Initial states.
+          gsap.set(pillarIcons, {
+            autoAlpha: 0,
+            y: 12,
+            scale: 0.84,
+            rotation: -8,
+          });
+
+          gsap.set(pillarEyebrows, {
+            autoAlpha: 0,
+            y: 10,
+          });
+
+          gsap.set(pillarTitles, {
+            autoAlpha: 0,
+            y: 18,
+          });
+
+          gsap.set(pillarDescriptions, {
+            autoAlpha: 0,
+            y: 14,
           });
 
           const pillarsTimeline = createMarketingScrollTimeline(
             pillarsContainer,
             {
-              start: () => (isDesktop() ? 'top 42%' : 'top 88%'),
-              end: () => (isDesktop() ? 'top -18%' : 'bottom 25%'),
-              scrub: true,
+              // Wait until the pillars are properly visible.
+              start: () => (isDesktop() ? 'top 18%' : 'top 68%'),
+
+              // Give the entire sequence enough scroll distance.
+              end: () =>
+                `+=${Math.round(
+                  window.innerHeight * (isDesktop() ? 0.95 : 1.35)
+                )}`,
+
+              // Slightly smoother scroll synchronization.
+              scrub: 0.85,
             }
           );
 
-          pillarsTimeline.to(pillars, {
-            opacity: 1,
-            y: 0,
-            duration: 0.85,
-            stagger: 0.16,
+          pillars.forEach((_, index) => {
+            const position = index * 0.42;
+
+            const icon = pillarIcons[index];
+            const eyebrow = pillarEyebrows[index];
+            const title = pillarTitles[index];
+            const description = pillarDescriptions[index];
+
+            // Icon entrance.
+            if (icon) {
+              pillarsTimeline.to(
+                icon,
+                {
+                  autoAlpha: 1,
+                  y: 0,
+                  scale: 1,
+                  rotation: 0,
+                  duration: 0.55,
+                  ease: 'power3.out',
+                },
+                position
+              );
+            }
+
+            // Editorial label.
+            if (eyebrow) {
+              pillarsTimeline.to(
+                eyebrow,
+                {
+                  autoAlpha: 1,
+                  y: 0,
+                  duration: 0.45,
+                  ease: 'power3.out',
+                },
+                position + 0.1
+              );
+            }
+
+            // Heading.
+            if (title) {
+              pillarsTimeline.to(
+                title,
+                {
+                  autoAlpha: 1,
+                  y: 0,
+                  duration: 0.55,
+                  ease: 'power3.out',
+                },
+                position + 0.2
+              );
+            }
+
+            // Supporting description.
+            if (description) {
+              pillarsTimeline.to(
+                description,
+                {
+                  autoAlpha: 1,
+                  y: 0,
+                  duration: 0.55,
+                  ease: 'power3.out',
+                },
+                position + 0.3
+              );
+            }
           });
         }
       });
@@ -157,19 +261,19 @@ const PhilosophySection = () => {
 
               return (
                 <article key={pillar.eyebrow} className="philosophy-pillar">
-                  <div className="flex size-10 items-center justify-center rounded-xl border border-primary/20 bg-primary-muted text-primary">
+                  <div className="philosophy-pillar-icon flex size-10 items-center justify-center rounded-xl border border-primary/20 bg-primary-muted text-primary">
                     <Icon className="size-4" />
                   </div>
 
-                  <p className="mt-6 text-[10px] font-semibold tracking-[0.18em] text-primary uppercase">
+                  <p className="philosophy-pillar-eyebrow mt-6 text-[10px] font-semibold tracking-[0.18em] text-primary uppercase">
                     {pillar.eyebrow}
                   </p>
 
-                  <h3 className="mt-3 font-heading text-lg font-semibold">
+                  <h3 className="philosophy-pillar-title mt-3 font-heading text-lg font-semibold">
                     {pillar.title}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                  <p className="philosophy-pillar-description mt-3 text-sm leading-6 text-muted-foreground">
                     {pillar.description}
                   </p>
                 </article>
