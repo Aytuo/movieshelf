@@ -6,10 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
 import { useMarketingAuth } from './marketing-auth-provider';
-import {
-  createMarketingIntroTimeline,
-  withMarketingMotion,
-} from './marketing-motion';
+import { withMarketingMotion } from './marketing-motion';
 
 const MarketingCta = () => {
   const authenticated = useMarketingAuth();
@@ -24,65 +21,174 @@ const MarketingCta = () => {
         const content = root.querySelector<HTMLElement>(
           '.marketing-cta-content'
         );
+
+        const glow = root.querySelector<HTMLElement>('.marketing-cta-glow');
+
         const eyebrow = root.querySelector<HTMLElement>(
           '.marketing-cta-eyebrow'
         );
-        const title = root.querySelector<HTMLElement>('.marketing-cta-title');
+
+        const titleLines = gsap.utils.toArray<HTMLElement>(
+          '.marketing-cta-title-line',
+          root
+        );
+
         const description = root.querySelector<HTMLElement>(
           '.marketing-cta-description'
         );
+
         const button = root.querySelector<HTMLElement>('.marketing-cta-button');
+
         const footer = root.querySelector<HTMLElement>('.marketing-cta-footer');
 
-        if (!content || !eyebrow || !title || !description) {
+        if (!content || !eyebrow || titleLines.length === 0 || !description) {
           return;
         }
 
-        const timeline = createMarketingIntroTimeline({
-          trigger: content,
-          eyebrow,
-          title,
-          description,
-          start: 'top 88%',
-          end: 'clamp(bottom 30%)',
-          scrub: true,
+        // Initial states.
+        if (glow) {
+          gsap.set(glow, {
+            autoAlpha: 0,
+            scale: 0.88,
+          });
+        }
+
+        gsap.set(eyebrow, {
+          autoAlpha: 0,
+          y: 14,
         });
 
-        // CTA button.
+        gsap.set(titleLines, {
+          autoAlpha: 0,
+          yPercent: 110,
+        });
+
+        gsap.set(description, {
+          autoAlpha: 0,
+          y: 18,
+        });
+
         if (button) {
           gsap.set(button, {
-            opacity: 0,
-            y: 18,
+            autoAlpha: 0,
+            y: 16,
+            scale: 0.97,
           });
+        }
 
+        if (footer) {
+          gsap.set(footer, {
+            autoAlpha: 0,
+            y: 10,
+          });
+        }
+
+        // Cinematic closing sequence.
+        const timeline = gsap.timeline({
+          paused: true,
+          defaults: {
+            ease: 'power3.out',
+          },
+        });
+
+        // Ambient lighting.
+        if (glow) {
+          timeline.to(
+            glow,
+            {
+              autoAlpha: 1,
+              scale: 1,
+              duration: 1.1,
+            },
+            0
+          );
+        }
+
+        // Eyebrow.
+        timeline.to(
+          eyebrow,
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.5,
+          },
+          0.12
+        );
+
+        // Headline lines.
+        timeline.to(
+          titleLines,
+          {
+            autoAlpha: 1,
+            yPercent: 0,
+            duration: 0.78,
+            stagger: 0.14,
+          },
+          0.3
+        );
+
+        // Supporting description.
+        timeline.to(
+          description,
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.6,
+          },
+          1.12
+        );
+
+        // Main CTA.
+        if (button) {
           timeline.to(
             button,
             {
-              opacity: 1,
+              autoAlpha: 1,
               y: 0,
-              duration: 0.7,
+              scale: 1,
+              duration: 0.6,
             },
-            2.75
+            1.38
           );
         }
 
-        // Supporting footer text.
+        // Final supporting line.
         if (footer) {
-          gsap.set(footer, {
-            opacity: 0,
-            y: 12,
-          });
-
           timeline.to(
             footer,
             {
-              opacity: 1,
+              autoAlpha: 1,
               y: 0,
-              duration: 0.55,
+              duration: 0.45,
             },
-            3.5
+            1.7
           );
         }
+
+        // Trigger the complete sequence when the content enters view.
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.target !== content) return;
+
+              if (entry.isIntersecting) {
+                // Replay the complete entrance sequence.
+                timeline.restart();
+              } else {
+                // Reset the animation when CTA leaves the viewport.
+                timeline.pause(0);
+              }
+            });
+          },
+          {
+            threshold: 0.15,
+            rootMargin: '0px 0px -8% 0px',
+          }
+        );
+
+        observer.observe(content);
+
+        return () => observer.disconnect();
       });
     },
     {
@@ -92,7 +198,7 @@ const MarketingCta = () => {
 
   return (
     <section ref={sectionRef} className="relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.12),transparent_55%)]" />
+      <div className="marketing-cta-glow pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(239,68,68,0.16)_0%,transparent_60%)]" />
 
       <div className="relative container-content py-24 lg:py-32">
         <div className="marketing-cta-content mx-auto max-w-3xl text-center">
@@ -100,25 +206,33 @@ const MarketingCta = () => {
             {authenticated ? 'Welcome back' : 'Start your collection'}
           </p>
 
-          <h2 className="marketing-cta-title mt-5 font-heading text-5xl font-bold tracking-tighter sm:text-6xl">
-            {authenticated ? 'Keep building' : 'Start building'}
-            <br />
-            <span className="text-gradient-primary">your shelf.</span>
+          <h2 className="marketing-cta-title mt-5 font-heading text-4xl font-bold tracking-[-0.05em] sm:text-6xl">
+            <span className="block overflow-hidden pb-[0.08em]">
+              <span className="marketing-cta-title-line block">
+                {authenticated ? 'Keep building' : 'Some stories deserve'}
+              </span>
+            </span>
+
+            <span className="block overflow-hidden pb-[0.08em]">
+              <span className="marketing-cta-title-line block text-gradient-primary">
+                {authenticated ? 'your shelf.' : 'a place to stay.'}
+              </span>
+            </span>
           </h2>
 
           <p className="marketing-cta-description mx-auto mt-6 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
-            Discover movies and TV shows, remember the ones that matter, and
-            build a collection that says something about you.
+            Discover the stories that matter, keep the ones you love, and build
+            a collection that reflects your taste.
           </p>
 
           <Link
             href={authenticated ? '/discover' : '/register'}
-            className="marketing-cta-button mt-8 inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_12px_40px_var(--primary-glow)] transition-colors hover:bg-primary-hover"
+            className="marketing-cta-button group mt-8 inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_12px_40px_var(--primary-glow)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_16px_48px_var(--primary-glow)]"
           >
             {authenticated
               ? 'Discover something new'
               : 'Create your MovieShelf'}
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
 
           <p className="marketing-cta-footer mt-5 text-xs text-muted-foreground">
