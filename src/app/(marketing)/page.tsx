@@ -3,7 +3,7 @@ import MarketingHero from '@/components/marketing/marketing-hero';
 import PhilosophySection from '@/components/marketing/philosophy-section';
 import YourShelfSection from '@/components/marketing/your-shelf-section';
 import YourTasteSection from '@/components/marketing/your-taste-section';
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 
 const marketingTitle = 'Your taste deserves a shelf | MovieShelf';
 

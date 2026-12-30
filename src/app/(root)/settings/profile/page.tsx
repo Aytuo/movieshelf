@@ -3,7 +3,7 @@ import ProfileSettingsForm from '@/components/profile/profile-settings-form';
 import { auth } from '@/lib/auth';
 import { getOAuthAvatarAccounts } from '@/lib/services/oauth-avatar-service';
 import { getProfileSettings } from '@/lib/services/profile-service';
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 

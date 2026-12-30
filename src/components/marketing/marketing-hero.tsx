@@ -245,6 +245,13 @@ const MarketingHero = () => {
         return;
       }
 
+      // Keep hidden hero content out of keyboard navigation during intro.
+      if (copy) {
+        copy.inert = true;
+      }
+
+      setIsIntroPlaying(true);
+
       setIsIntroPlaying(true);
 
       const countdownNumbers =
@@ -435,6 +442,10 @@ const MarketingHero = () => {
         contextSafe!(() => {
           setIsIntroPlaying(false);
           introTimelineRef.current = null;
+
+          if (copy) {
+            copy.inert = false;
+          }
 
           unlockIntroScroll();
 
@@ -702,6 +713,10 @@ const MarketingHero = () => {
 
       return () => {
         scrollMedia.revert();
+
+        if (copy) {
+          copy.inert = false;
+        }
 
         introTimelineRef.current = null;
 

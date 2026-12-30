@@ -8,7 +8,7 @@ import { discoverForUser } from '@/lib/services/discover-service';
 import { cn } from '@/lib/utils';
 import type { DiscoverFilters as DiscoverFiltersType } from '@/types';
 import { SearchX } from 'lucide-react';
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
