@@ -252,8 +252,6 @@ const MarketingHero = () => {
 
       setIsIntroPlaying(true);
 
-      setIsIntroPlaying(true);
-
       const countdownNumbers =
         countdown?.querySelectorAll<HTMLElement>(
           '.cinematic-countdown-number'
