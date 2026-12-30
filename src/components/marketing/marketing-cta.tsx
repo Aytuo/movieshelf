@@ -54,23 +54,23 @@ const MarketingCta = () => {
         }
 
         gsap.set(eyebrow, {
-          autoAlpha: 0,
+          opacity: 0,
           y: 14,
         });
 
         gsap.set(titleLines, {
-          autoAlpha: 0,
+          opacity: 0,
           yPercent: 110,
         });
 
         gsap.set(description, {
-          autoAlpha: 0,
+          opacity: 0,
           y: 18,
         });
 
         if (button) {
           gsap.set(button, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 16,
             scale: 0.97,
           });
@@ -78,7 +78,7 @@ const MarketingCta = () => {
 
         if (footer) {
           gsap.set(footer, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 10,
           });
         }
@@ -108,7 +108,7 @@ const MarketingCta = () => {
         timeline.to(
           eyebrow,
           {
-            autoAlpha: 1,
+            opacity: 1,
             y: 0,
             duration: 0.5,
           },
@@ -119,7 +119,7 @@ const MarketingCta = () => {
         timeline.to(
           titleLines,
           {
-            autoAlpha: 1,
+            opacity: 1,
             yPercent: 0,
             duration: 0.78,
             stagger: 0.14,
@@ -131,7 +131,7 @@ const MarketingCta = () => {
         timeline.to(
           description,
           {
-            autoAlpha: 1,
+            opacity: 1,
             y: 0,
             duration: 0.6,
           },
@@ -143,7 +143,7 @@ const MarketingCta = () => {
           timeline.to(
             button,
             {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               scale: 1,
               duration: 0.6,
@@ -157,7 +157,7 @@ const MarketingCta = () => {
           timeline.to(
             footer,
             {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               duration: 0.45,
             },
@@ -193,9 +193,19 @@ const MarketingCta = () => {
           }
         );
 
+        const revealOnFocus = () => {
+          isActive = true;
+          timeline.progress(1);
+        };
+
+        content.addEventListener('focusin', revealOnFocus);
+
         observer.observe(content);
 
-        return () => observer.disconnect();
+        return () => {
+          observer.disconnect();
+          content.removeEventListener('focusin', revealOnFocus);
+        };
       });
     },
     {

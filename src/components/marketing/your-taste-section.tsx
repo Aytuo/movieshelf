@@ -66,17 +66,17 @@ const YourTasteSection = () => {
         // independently from the sticky positioning.
         if (copy && eyebrow && title && description) {
           gsap.set(eyebrow, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 16,
           });
 
           gsap.set(title, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 28,
           });
 
           gsap.set(description, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 20,
           });
 
@@ -89,14 +89,14 @@ const YourTasteSection = () => {
 
           introTimeline
             .to(eyebrow, {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               duration: 0.55,
             })
             .to(
               title,
               {
-                autoAlpha: 1,
+                opacity: 1,
                 y: 0,
                 duration: 0.78,
               },
@@ -105,7 +105,7 @@ const YourTasteSection = () => {
             .to(
               description,
               {
-                autoAlpha: 1,
+                opacity: 1,
                 y: 0,
                 duration: 0.65,
               },

@@ -1,5 +1,16 @@
 import AuthVisual from '@/components/auth/auth-visual';
 import ForgotPasswordForm from '@/components/auth/forgot-password-form';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Forgot password',
+  description:
+    'Forgot your MovieShelf password? Request a secure password reset link to regain access to your account.',
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 const ForgotPasswordPage = () => {
   return (

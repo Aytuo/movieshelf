@@ -1,5 +1,16 @@
 import AuthVisual from '@/components/auth/auth-visual';
 import LoginForm from '@/components/auth/login-form';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Sign in',
+  description:
+    'Sign in to your MovieShelf account to access your personal movie and TV collection, ratings, favorites and watch history.',
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 const LoginPage = () => {
   return (

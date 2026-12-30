@@ -67,17 +67,17 @@ const PhilosophySection = () => {
 
           // Initial states.
           gsap.set(eyebrow, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 16,
           });
 
           gsap.set(lines, {
-            autoAlpha: 0,
+            opacity: 0,
             yPercent: 110,
           });
 
           gsap.set(description, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 20,
           });
 
@@ -100,7 +100,7 @@ const PhilosophySection = () => {
 
           // Eyebrow.
           introTimeline.to(eyebrow, {
-            autoAlpha: 1,
+            opacity: 1,
             y: 0,
             duration: 0.55,
           });
@@ -109,7 +109,7 @@ const PhilosophySection = () => {
           introTimeline.to(
             lines,
             {
-              autoAlpha: 1,
+              opacity: 1,
               yPercent: 0,
               duration: 0.75,
               stagger: 0.1,
@@ -121,7 +121,7 @@ const PhilosophySection = () => {
           introTimeline.to(
             description,
             {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               duration: 0.6,
             },
@@ -153,24 +153,24 @@ const PhilosophySection = () => {
 
           // Initial states.
           gsap.set(pillarIcons, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 12,
             scale: 0.84,
             rotation: -8,
           });
 
           gsap.set(pillarEyebrows, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 10,
           });
 
           gsap.set(pillarTitles, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 18,
           });
 
           gsap.set(pillarDescriptions, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 14,
           });
 
@@ -204,7 +204,7 @@ const PhilosophySection = () => {
               pillarsTimeline.to(
                 icon,
                 {
-                  autoAlpha: 1,
+                  opacity: 1,
                   y: 0,
                   scale: 1,
                   rotation: 0,
@@ -220,7 +220,7 @@ const PhilosophySection = () => {
               pillarsTimeline.to(
                 eyebrow,
                 {
-                  autoAlpha: 1,
+                  opacity: 1,
                   y: 0,
                   duration: 0.45,
                   ease: 'power3.out',
@@ -234,7 +234,7 @@ const PhilosophySection = () => {
               pillarsTimeline.to(
                 title,
                 {
-                  autoAlpha: 1,
+                  opacity: 1,
                   y: 0,
                   duration: 0.55,
                   ease: 'power3.out',
@@ -248,7 +248,7 @@ const PhilosophySection = () => {
               pillarsTimeline.to(
                 description,
                 {
-                  autoAlpha: 1,
+                  opacity: 1,
                   y: 0,
                   duration: 0.55,
                   ease: 'power3.out',

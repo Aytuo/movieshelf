@@ -59,16 +59,18 @@ const MarketingNavbar = ({ authenticated = false }: MarketingNavbarProps) => {
               <>
                 <Link
                   href="/login"
-                  className="hidden h-10 items-center rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+                  className="inline-flex h-9 items-center rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:h-10 sm:px-4 sm:text-sm"
                 >
-                  Sign in
+                  <span className="sm:hidden">Log in</span>
+                  <span className="hidden sm:inline">Sign in</span>
                 </Link>
 
                 <Link
                   href="/register"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover sm:h-10 sm:px-4 sm:text-sm"
                 >
-                  Join MovieShelf
+                  <span className="sm:hidden">Join</span>
+                  <span className="hidden sm:inline">Join MovieShelf</span>
                   <ArrowRight className="size-4" />
                 </Link>
               </>

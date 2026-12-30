@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   },
   description:
     'Discover movies and TV shows, build your personal shelf, rate what you watch, and develop your own taste.',
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+  ),
 };
 
 export default function RootLayout({

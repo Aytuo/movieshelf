@@ -23,10 +23,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import { useRef } from 'react';
-import {
-  createMarketingScrollTimeline,
-  withMarketingMotion,
-} from './marketing-motion';
+import { withMarketingMotion } from './marketing-motion';
 
 const titles = MARKETING_DEMO_TITLES;
 
@@ -48,29 +45,31 @@ const YourShelfSection = () => {
           '.shelf-preview-description'
         );
         const frame = root.querySelector<HTMLElement>('.shelf-preview-frame');
-        const statsContainer = root.querySelector<HTMLElement>(
-          '.shelf-preview-stats'
-        );
         const stats = root.querySelectorAll<HTMLElement>('.shelf-preview-stat');
 
         const isDesktop = () =>
           window.matchMedia('(min-width: 1024px)').matches;
 
-        // 1. Editorial introduction.
+        // 1. Editorial introduction and // 2. statistics.
         if (copy && eyebrow && title && description) {
           gsap.set(eyebrow, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 16,
           });
 
           gsap.set(title, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 30,
           });
 
           gsap.set(description, {
-            autoAlpha: 0,
+            opacity: 0,
             y: 20,
+          });
+
+          gsap.set(stats, {
+            opacity: 0,
+            y: 24,
           });
 
           const copyTimeline = gsap.timeline({
@@ -79,7 +78,7 @@ const YourShelfSection = () => {
             },
             scrollTrigger: {
               trigger: copy,
-              start: () => (isDesktop() ? 'bottom 88%' : 'bottom 90%'),
+              start: () => (isDesktop() ? 'top 76%' : 'top 80%'),
               toggleActions: 'play none none reverse',
               invalidateOnRefresh: true,
             },
@@ -87,14 +86,14 @@ const YourShelfSection = () => {
 
           copyTimeline
             .to(eyebrow, {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               duration: 0.55,
             })
             .to(
               title,
               {
-                autoAlpha: 1,
+                opacity: 1,
                 y: 0,
                 duration: 0.9,
               },
@@ -103,33 +102,22 @@ const YourShelfSection = () => {
             .to(
               description,
               {
-                autoAlpha: 1,
+                opacity: 1,
                 y: 0,
                 duration: 0.65,
               },
               '-=0.18'
+            )
+            .to(
+              stats,
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.65,
+                stagger: 0.12,
+              },
+              '-=0.08'
             );
-        }
-
-        // 2. Statistics.
-        if (statsContainer && stats.length > 0) {
-          gsap.set(stats, {
-            opacity: 0,
-            y: 24,
-          });
-
-          const statsTimeline = createMarketingScrollTimeline(statsContainer, {
-            start: () => (isDesktop() ? 'top 54%' : 'top 78%'),
-            end: () => (isDesktop() ? 'top 18%' : 'bottom 28%'),
-            scrub: true,
-          });
-
-          statsTimeline.to(stats, {
-            opacity: 1,
-            y: 0,
-            duration: 0.85,
-            stagger: 0.12,
-          });
         }
 
         // 3. Application preview — viewport-based reveal.
@@ -173,7 +161,7 @@ const YourShelfSection = () => {
             if (targets.length === 0) return;
 
             gsap.set(targets, {
-              autoAlpha: 0,
+              opacity: 0,
               y,
               ...(scale !== undefined ? { scale } : {}),
             });
@@ -302,7 +290,7 @@ const YourShelfSection = () => {
                 if (!task) return;
 
                 gsap.to(task.elements, {
-                  autoAlpha: 1,
+                  opacity: 1,
                   y: 0,
                   ...(task.scale !== undefined ? { scale: 1 } : {}),
                   duration: task.duration,

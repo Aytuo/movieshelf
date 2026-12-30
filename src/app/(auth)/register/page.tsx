@@ -1,5 +1,16 @@
 import AuthVisual from '@/components/auth/auth-visual';
 import RegisterForm from '@/components/auth/register-form';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Create your account',
+  description:
+    'Create your MovieShelf account to build a personal collection of movies and TV shows, rate what you watch and discover stories that match your taste.',
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 const RegisterPage = () => {
   return (

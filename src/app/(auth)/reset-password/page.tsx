@@ -1,7 +1,19 @@
 import AuthVisual from '@/components/auth/auth-visual';
 import ResetPasswordForm from '@/components/auth/reset-password-form';
 import { Clapperboard } from 'lucide-react';
+import { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Reset your password',
+  description:
+    'Choose a new password for your MovieShelf account and regain access to your personal movie and TV collection.',
+  robots: {
+    index: false,
+    follow: false,
+  },
+  referrer: 'no-referrer',
+};
 
 type ResetPasswordPageProps = {
   searchParams: Promise<{
