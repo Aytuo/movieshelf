@@ -24,7 +24,6 @@ import {
 import Image from 'next/image';
 import { useRef } from 'react';
 import {
-  createMarketingIntroTimeline,
   createMarketingScrollTimeline,
   withMarketingMotion,
 } from './marketing-motion';
@@ -59,15 +58,57 @@ const YourShelfSection = () => {
 
         // 1. Editorial introduction.
         if (copy && eyebrow && title && description) {
-          createMarketingIntroTimeline({
-            trigger: copy,
-            eyebrow,
-            title,
-            description,
-            start: 'top 88%',
-            end: 'top 42%',
-            scrub: true,
+          gsap.set(eyebrow, {
+            autoAlpha: 0,
+            y: 16,
           });
+
+          gsap.set(title, {
+            autoAlpha: 0,
+            y: 30,
+          });
+
+          gsap.set(description, {
+            autoAlpha: 0,
+            y: 20,
+          });
+
+          const copyTimeline = gsap.timeline({
+            defaults: {
+              ease: 'power3.out',
+            },
+            scrollTrigger: {
+              trigger: copy,
+              start: () => (isDesktop() ? 'bottom 88%' : 'bottom 90%'),
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: true,
+            },
+          });
+
+          copyTimeline
+            .to(eyebrow, {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.55,
+            })
+            .to(
+              title,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.9,
+              },
+              '-=0.12'
+            )
+            .to(
+              description,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.65,
+              },
+              '-=0.18'
+            );
         }
 
         // 2. Statistics.

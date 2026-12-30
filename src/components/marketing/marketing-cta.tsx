@@ -166,22 +166,29 @@ const MarketingCta = () => {
         }
 
         // Trigger the complete sequence when the content enters view.
+        let isActive = false;
+
         const observer = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
               if (entry.target !== content) return;
 
-              if (entry.isIntersecting) {
-                // Replay the complete entrance sequence.
+              const shouldBeActive =
+                entry.isIntersecting && entry.intersectionRatio >= 0.15;
+
+              if (shouldBeActive === isActive) return;
+
+              isActive = shouldBeActive;
+
+              if (shouldBeActive) {
                 timeline.restart();
               } else {
-                // Reset the animation when CTA leaves the viewport.
                 timeline.pause(0);
               }
             });
           },
           {
-            threshold: 0.15,
+            threshold: [0, 0.15],
             rootMargin: '0px 0px -8% 0px',
           }
         );
